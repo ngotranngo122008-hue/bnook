@@ -1551,5 +1551,53 @@ function bindSwipe(doc){
     display: none !important;
   }
 }
+  
+<style>
+/* Đồng bộ toàn bộ màu chữ giao diện theo màu người dùng chọn */
+:root {
+  --gold: var(--ivory) !important;
+  --gold-hi: var(--ivory) !important;
+  --muted: var(--ivory) !important;
+}
+
+/* Giữ màu chữ dễ đọc trên các thành phần giao diện */
+.storage-notice,
+.empty,
+.count,
+.hint,
+.label,
+.by,
+.meta,
+.cap span,
+.cap em {
+  color: var(--ivory);
+}
+</style>
+
+<style>
+/* Làm trong suốt thanh header trên cùng */
+html body header {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Giữ nguyên logo bnook */
+html body header .logo {
+  opacity: 1 !important;
+  visibility: visible !important;
+  background: transparent !important;
+  color: inherit;
+}
+
+/* Giữ nguyên hiển thị các nút và ô tìm kiếm */
+html body header > * {
+  visibility: visible;
+}
+</style>
+
 </body>
 </html>
