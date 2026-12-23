@@ -1553,26 +1553,7 @@ function bindSwipe(doc){
 }
   
 <style>
-/* Đồng bộ toàn bộ màu chữ giao diện theo màu người dùng chọn */
-:root {
-  --gold: var(--ivory) !important;
-  --gold-hi: var(--ivory) !important;
-  --muted: var(--ivory) !important;
-}
 
-/* Giữ màu chữ dễ đọc trên các thành phần giao diện */
-.storage-notice,
-.empty,
-.count,
-.hint,
-.label,
-.by,
-.meta,
-.cap span,
-.cap em {
-  color: var(--ivory);
-}
-</style>
 
 <style>
 /* Làm trong suốt thanh header trên cùng */
@@ -1598,6 +1579,180 @@ html body header > * {
   visibility: visible;
 }
 </style>
+  
+<style id="bn-smart-text-theme">
+:root {
+  --ivory: var(--bn-text-main) !important;
+  --gold-hi: var(--bn-text-heading) !important;
+  --gold: var(--bn-text-secondary) !important;
+  --muted: var(--bn-text-muted) !important;
+}
+
+/* Đồng bộ toàn bộ chữ trong giao diện */
+html:root body *:not(.cover):not(.cover *) {
+  color: var(--bn-text-main) !important;
+}
+
+/* Phân cấp tiêu đề */
+html:root body h1,
+html:root body h2,
+html:root body h3,
+html:root body h4,
+html:root body .logo {
+  color: var(--bn-text-main) !important;
+}
+
+html:root body .logo-star {
+  color: var(--bn-text-heading) !important;
+}
+
+html:root body .count,
+html:root body .side-mark,
+html:root body .label,
+html:root body .tab.on {
+  color: var(--bn-text-heading) !important;
+}
+
+html:root body .hint,
+html:root body .meta,
+html:root body .by,
+html:root body .cap span,
+html:root body .empty,
+html:root body .side-foot,
+html:root body .field::placeholder {
+  color: var(--bn-text-muted) !important;
+}
+
+/* Nút và biểu tượng */
+html:root body .btn,
+html:root body .side-item,
+html:root body .side-glyph,
+html:root body .side-add,
+html:root body .stars {
+  color: var(--bn-text-secondary) !important;
+}
+
+/* Viền và hiệu ứng lấy màu từ bảng màu */
+html:root body .btn,
+html:root body .field:focus {
+  border-color: var(--bn-text-secondary) !important;
+}
+
+html:root body .logo {
+  text-shadow: none !important;
+}
+</style>
+
+<script>
+(function () {
+  const KEY = "bnook:customInterfaceColors";
+  const root = document.documentElement;
+  const bgInput = document.querySelector("#bnInterfaceBg");
+  const textInput = document.querySelector("#bnInterfaceText");
+
+  if (!textInput) return;
+
+  function hexToRgb(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    return {
+      r: (n >> 16) & 255,
+      g: (n >> 8) & 255,
+      b: n & 255
+    };
+  }
+
+  function rgbToHex(c) {
+    return "#" + [c.r, c.g, c.b]
+      .map(v => Math.round(v).toString(16).padStart(2, "0"))
+      .join("");
+  }
+
+  function mix(a, b, amount) {
+    const A = hexToRgb(a);
+    const B = hexToRgb(b);
+
+    return rgbToHex({
+      r: A.r * (1 - amount) + B.r * amount,
+      g: A.g * (1 - amount) + B.g * amount,
+      b: A.b * (1 - amount) + B.b * amount
+    });
+  }
+
+  function luminance(hex) {
+    const c = hexToRgb(hex);
+    const channels = [c.r, c.g, c.b].map(v => {
+      v /= 255;
+      return v <= .04045 ? v / 12.92 :
+        Math.pow((v + .055) / 1.055, 2.4);
+    });
+
+    return .2126 * channels[0] +
+           .7152 * channels[1] +
+           .0722 * channels[2];
+  }
+
+  function applySmartColors() {
+    const main = textInput.value;
+    if (!/^#[0-9a-f]{6}$/i.test(main)) return;
+
+    const background = bgInput?.value || "#0b090c";
+
+    // Tự chọn hướng pha màu để giữ độ tương phản
+    const contrast = luminance(background) < .35
+      ? "#ffffff"
+      : "#000000";
+
+    // Tạo các cấp màu từ màu chủ đạo
+    const heading = mix(main, contrast, .24);
+    const secondary = mix(main, contrast, .12);
+    const muted = mix(main, contrast, .48);
+
+    root.style.setProperty("--bn-text-main", main);
+    root.style.setProperty("--bn-text-heading", heading);
+    root.style.setProperty("--bn-text-secondary", secondary);
+    root.style.setProperty("--bn-text-muted", muted);
+
+    // Đồng bộ với hệ thống màu cũ
+    root.style.setProperty("--ivory", main);
+    root.style.setProperty("--gold-hi", heading);
+    root.style.setProperty("--gold", secondary);
+    root.style.setProperty("--muted", muted);
+
+    // Lưu lựa chọn, không đụng vào dữ liệu sách
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem(KEY) || "{}"
+      );
+
+      saved.text = main;
+      localStorage.setItem(KEY, JSON.stringify(saved));
+    } catch (e) {
+      console.warn("Không lưu được bảng màu:", e);
+    }
+  }
+
+  // Khôi phục màu đã chọn
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem(KEY) || "{}"
+    );
+
+    if (/^#[0-9a-f]{6}$/i.test(saved.text || "")) {
+      textInput.value = saved.text;
+    }
+
+    if (bgInput && /^#[0-9a-f]{6}$/i.test(saved.bg || "")) {
+      bgInput.value = saved.bg;
+    }
+  } catch (e) {}
+
+  textInput.addEventListener("input", applySmartColors);
+  textInput.addEventListener("change", applySmartColors);
+
+  applySmartColors();
+})();
+</script>
+
 
 </body>
 </html>
