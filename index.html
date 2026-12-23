@@ -530,7 +530,7 @@ header,main,body.sidebar-collapsed header,body.sidebar-collapsed main{margin-lef
 .ms-panel .hint{margin:4px 2px 0;font-size:.78rem}
 @media (max-width:720px){
   html{-webkit-text-size-adjust:100%}
-  body{overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+  body{overflow-x:hidden;-webkit-tap-highlight-color:}
   input,select,textarea{font-size:16px!important}
   button,.btn,.seg button,.statusfilter button,label.btn{touch-action:manipulation}
   .btn{min-height:42px}
@@ -1556,15 +1556,64 @@ function bindSwipe(doc){
 
 
 <style>
-/* Làm trong suốt thanh header trên cùng */
-html body header {
+
+<style id="bnook-transparent-header">
+/* Ẩn hoàn toàn nền thanh trên cùng */
+html body header,
+html body header:hover {
   background: transparent !important;
   background-color: transparent !important;
+  background-image: none !important;
+  border: none !important;
   border-bottom: none !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
+
+/* Không tạo lớp nền giả */
+html body header::before,
+html body header::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* Giữ logo và toàn bộ nội dung */
+html body header .logo,
+html body header .tools {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* Không thay đổi màu logo do Smart Text Theme điều khiển */
+html body header .logo {
+  background: transparent !important;
+}
+</style>
+
+<script>
+(function () {
+  const header = document.querySelector("header");
+  if (!header) return;
+
+  function transparent() {
+    header.style.setProperty("background", "transparent", "important");
+    header.style.setProperty("background-color", "transparent", "important");
+    header.style.setProperty("background-image", "none", "important");
+    header.style.setProperty("border-bottom", "none", "important");
+    header.style.setProperty("box-shadow", "none", "important");
+    header.style.setProperty("backdrop-filter", "none", "important");
+    header.style.setProperty("-webkit-backdrop-filter", "none", "important");
+  }
+
+  transparent();
+
+  new MutationObserver(transparent).observe(header, {
+    attributes: true,
+    attributeFilter: ["style", "class"]
+  });
+})();
+</script>
 
 /* Giữ nguyên logo bnook */
 html body header .logo {
