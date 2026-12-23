@@ -1376,5 +1376,180 @@ function bindSwipe(doc){
   document.getElementById("moreSheet").addEventListener("click",e=>{ if(e.target.closest('[data-x="random"]')){ document.getElementById("moreSheet").hidden=true; const r=$("#rndbook"); if(r)r.click(); } });
 })();
 </script>
+  
+<style>
+/* Tùy chỉnh màu giao diện bnook */
+#bn-interface-colors {
+  margin: 16px 0;
+  padding: 14px;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  background: var(--card);
+}
+#bn-interface-colors h3 {
+  margin: 0 0 6px;
+  color: var(--gold-hi);
+  font-family: var(--serif);
+  font-size: 1rem;
+}
+#bn-interface-colors .bn-color-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+#bn-interface-colors label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: var(--muted);
+  font-size: .82rem;
+}
+#bn-interface-colors input[type=color] {
+  width: 100%;
+  height: 42px;
+  padding: 3px;
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+  background: var(--bg2);
+  cursor: pointer;
+}
+#bn-interface-colors button {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ivory);
+  cursor: pointer;
+}
+@media(max-width:560px) {
+  #bn-interface-colors .bn-color-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+</style>
+
+<script>
+(function () {
+  const KEY = "bnook:customInterfaceColors";
+  const root = document.documentElement;
+
+  const defaults = {
+    bg: null,
+    text: null
+  };
+
+  function loadColors() {
+    try {
+      return Object.assign({}, defaults,
+        JSON.parse(localStorage.getItem(KEY) || "{}"));
+    } catch (e) {
+      return defaults;
+    }
+  }
+
+  let colors = loadColors();
+
+  function applyColors() {
+    if (colors.bg) {
+      root.style.setProperty("--bg", colors.bg);
+    } else {
+      root.style.removeProperty("--bg");
+    }
+
+    if (colors.text) {
+      root.style.setProperty("--ivory", colors.text);
+    } else {
+      root.style.removeProperty("--ivory");
+    }
+  }
+
+  function saveColors() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(colors));
+      applyColors();
+    } catch (e) {
+      console.error("Không lưu được màu giao diện:", e);
+    }
+  }
+
+  /* Khôi phục màu khi mở bnook */
+  applyColors();
+
+  /* Thêm bảng màu vào cửa sổ Ảnh nền */
+  const modal = document.querySelector("#ov-bg .glass");
+  if (!modal || document.querySelector("#bn-interface-colors")) return;
+
+  const panel = document.createElement("section");
+  panel.id = "bn-interface-colors";
+
+  panel.innerHTML = `
+    <h3>✦ Tùy chỉnh màu giao diện</h3>
+    <div class="hint">
+      Thay đổi màu nền và màu chữ của toàn bộ bnook.
+      Không ảnh hưởng đến ảnh bìa sách.
+    </div>
+
+    <div class="bn-color-grid">
+      <label>
+        Màu nền chung
+        <input type="color" id="bnInterfaceBg" value="#0b090c">
+      </label>
+
+      <label>
+        Màu chữ
+        <input type="color" id="bnInterfaceText" value="#eee7d8">
+      </label>
+    </div>
+
+    <button type="button" id="bnInterfaceReset">
+      ↺ Khôi phục màu mặc định
+    </button>
+  `;
+
+  const preview = modal.querySelector(".bgprev");
+  preview.insertAdjacentElement("afterend", panel);
+
+  const bg = panel.querySelector("#bnInterfaceBg");
+  const text = panel.querySelector("#bnInterfaceText");
+
+  function validColor(c) {
+    return /^#[0-9a-f]{6}$/i.test(c);
+  }
+
+  if (validColor(colors.bg)) bg.value = colors.bg;
+  if (validColor(colors.text)) text.value = colors.text;
+
+  bg.addEventListener("input", () => {
+    colors.bg = bg.value;
+    saveColors();
+  });
+
+  text.addEventListener("input", () => {
+    colors.text = text.value;
+    saveColors();
+  });
+
+  panel.querySelector("#bnInterfaceReset").onclick = () => {
+    colors = Object.assign({}, defaults);
+
+    try {
+      localStorage.removeItem(KEY);
+    } catch (e) {}
+
+    bg.value = "#0b090c";
+    text.value = "#eee7d8";
+    applyColors();
+  };
+})();
+</script>
+<style>
+/* Chỉ hiện nút dời sách trên điện thoại */
+@media (min-width:721px) {
+  #mvL, #mvR {
+    display: none !important;
+  }
+}
 </body>
 </html>
