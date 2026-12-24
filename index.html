@@ -1790,6 +1790,32 @@ html:root body .logo {
   applySmartColors();
 })();
 </script>
-
+<!-- Ẩn thanh cuộn dọc + ngang trong màn hình đọc (vẫn cuộn bằng lăn chuột / vuốt / phím mũi tên) -->
+<style id="bn-hide-scrollbars">
+  #reader, #reader *, .epub-container, .epub-container * { scrollbar-width: none; -ms-overflow-style: none; }
+  #reader::-webkit-scrollbar, #reader *::-webkit-scrollbar,
+  .epub-container::-webkit-scrollbar, .epub-container *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+</style>
+<script id="bn-hide-scrollbars-js">
+(function () {
+  var CSS = "html,body{scrollbar-width:none!important;-ms-overflow-style:none!important}" +
+            "html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}";
+  function patch(doc) {
+    try {
+      if (!doc || !doc.head || doc.getElementById("bn-hide-sb")) return;
+      var s = doc.createElement("style"); s.id = "bn-hide-sb"; s.textContent = CSS; doc.head.appendChild(s);
+    } catch (e) {}
+  }
+  function scan() {
+    document.querySelectorAll("#reader iframe, .epub-container iframe").forEach(function (f) {
+      try { patch(f.contentDocument); } catch (e) {}
+      if (!f.__bnsb) { f.__bnsb = 1; f.addEventListener("load", function () { patch(f.contentDocument); }); }
+    });
+  }
+  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+  setInterval(scan, 1000);
+  scan();
+})();
+</script>
 </body>
 </html>
